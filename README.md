@@ -1,76 +1,132 @@
 # SWARM-1 NoC Verification Environment
 
-**A Python-based verification environment for the SWARM-1 Network-on-Chip (NoC), built using Cocotb and pyuvm with QuestaSim.**
+A Python-based **Network-on-Chip (NoC) Verification Environment** for the SWARM-1 architecture, following a UVM-style verification structure using **Cocotb** and **pyuvm**, with **QuestaSim** as the HDL simulation platform.
 
-## About
+This project focuses exclusively on the functional verification of the SWARM-1 NoC router and its communication behavior against the frozen architectural specification.
 
-This project focuses on the functional verification of the SWARM-1 NoC architecture.
+## 1. Project Overview
 
-The verification environment follows a UVM-style architecture, providing a modular and reusable testbench for testing router functionality, communication protocol and network behavior.
+The SWARM-1 NoC is based on a 6 × 12 Vertical-Sided Torus network, augmented with a dedicated DMA/Shared-SRAM service router.
 
-## NoC Architecture
+The verification environment is designed to provide a modular and reusable testbench architecture that enables systematic verification of the NoC through directed tests, constrained-random testing, reference-model-based checking, assertions, and functional coverage.
 
-The SWARM-1 architecture consists of:
+## 2. Architecture Specifications
 
-- 6 × 12 Vertical-Sided Torus topology.
-- 72 grid routers and one dedicated DMA router (R72).
-- 76 logical endpoints.
-- 5 Virtual Channels per input.
-- 8-flit FIFO depth per Virtual Channel.
-- 128-bit flit data width.
-- Deterministic Horizontal-then-Vertical routing (DOR).
-- Credit-based flow control.
+| Parameter | Specification |
+|---|---|
+| Grid Dimensions | 6 Rows × 12 Columns |
+| Grid Routers | 72 |
+| Dedicated DMA Router | R72 |
+| Total Routers | 73 |
+| Logical Endpoints | 76 |
+| Bidirectional Link Pairs | 140 |
+| Virtual Channels | 5 per input |
+| FIFO Depth | 8 Flits per VC |
+| Total FIFO Slots | 40 per input |
+| Flit Data Width | 128 bits |
+| Forward Bundle | 157 bits + `flit_valid` |
+| Reverse Credit Interface | 4 bits |
+| Routing Algorithm | Horizontal-then-Vertical DOR |
+| Link Latency | 1 cycle ordinary / 3 cycles vertical wrap |
 
-## Verification Features
+## 3. Verification Methodology and Tools
 
-- **Packet and Flit Verification:** Header serialization, payload handling, framing, and byte-valid masks.
-- **Routing Verification:** Destination selection, endpoint mapping, and dual-uplink routing.
-- **Virtual Channel Verification:** VC allocation, traffic-class isolation, and dateline transitions.
-- **Flow Control Verification:** FIFO management, credit tracking, and backpressure.
-- **Arbitration Verification:** VC allocation, switch allocation, and fairness.
-- **Timing Verification:** Link latency and packet transfer timing.
-- **CDC Verification:** Asynchronous clock-domain communication and reset behavior.
-- **Functional Coverage:** Measuring verification scenario coverage.
+The environment follows a UVM-style architecture implemented in Python.
 
-## Verification Architecture
+| Technology | Role |
+|---|---|
+| Python | Main verification programming language |
+| Cocotb | HDL testbench integration and DUT interaction |
+| pyuvm | UVM-style verification components and methodology |
+| QuestaSim | RTL simulation and waveform analysis |
+| Git / GitHub | Version control and team collaboration |
 
-The environment follows a UVM-style structure implemented in Python.
+**Cocotb** provides the interface between the Python testbench and the HDL design, while **pyuvm** provides UVM-style components and testbench organization.
 
-- **Test:** Defines and executes test scenarios.
-- **Environment:** Integrates verification components.
-- **Agent:** Groups interface-level components.
-- **Sequencer:** Controls transaction generation.
-- **Driver:** Drives stimulus to the DUT.
-- **Monitor:** Observes DUT signals and collects transactions.
-- **Scoreboard:** Compares actual results with expected results.
-- **Reference Model:** Predicts expected NoC behavior.
-- **Assertions and Coverage:** Check design rules and measure coverage.
+## 4. Verification Environment Architecture
 
-## Tools & Technologies
+The verification environment is organized around reusable verification components:
 
-- Python
-- Cocotb
-- pyuvm
-- QuestaSim
-- Git & GitHub
+- **Test:** Configures and executes verification scenarios.
+- **Environment (ENV):** Integrates and connects the verification components.
+- **Agent:** Encapsulates interface-level verification components.
+- **Sequencer:** Controls the generation and execution of transactions.
+- **Driver:** Drives generated transactions onto the DUT interface.
+- **Monitor:** Observes DUT interface activity and collects transactions.
+- **Scoreboard:** Compares actual DUT behavior against expected results.
+- **Reference Model:** Predicts expected routing and functional behavior.
+- **Assertions:** Check protocol and design requirements.
+- **Functional Coverage:** Measures verification scenario coverage.
 
-## Project Structure
+## 5. Project Structure
 
 ```text
 SWARM1_NoC_Verification_Environment/
 │
 ├── config/
-├── environment/
+│   ├── noc_config.py
+│   └── test_noc_config.py
+│
 ├── transactions/
+│   ├── flit_item.py
+│   └── noc_transfer.py
+│
+├── environment/
+│
 ├── tests/
-├── assertions/
+│
 ├── sequences/
+│
+├── assertions/
+│
 ├── reference_model/
+│
+├── coverage/
+│
 └── README.md
 ```
 
-## Specification
+## 6. Verification Scope
 
-The verification environment is based on:
+The environment addresses the following verification areas:
 
-**T1-RTR-01 – SWARM-1 NoC Router Specification, Revision 0.3**
+### Packetization and Framing
+- Header serialization into four 16-byte flits.
+- Payload packetization and boundary-length testing.
+- Correct `keep`, `head`, and `tail` handling.
+- Destination field consistency.
+
+### Routing and Topology
+- Deterministic horizontal-then-vertical routing.
+- Endpoint-to-router mapping.
+- R72 dual-uplink column-split routing.
+- Vertical dateline transitions.
+
+### Virtual Channels and Flow Control
+- Legal and illegal VC handling.
+- REQUEST/DATA and Return-Control isolation.
+- FIFO operation and credit conservation.
+- Backpressure and concurrent traffic handling.
+
+### Timing and Arbitration
+- Ordinary and vertical-wrap link latency.
+- Virtual-channel allocation.
+- Switch allocation and arbitration fairness.
+- Packet ordering and resource release.
+
+### Reset and Clock Domain Crossing
+- Independent clock-domain operation.
+- Asynchronous FIFO behavior.
+- Different clock-frequency ratios.
+- Reset, warm recovery, and credit reinitialization.
+
+## 7. Reference Specification
+
+**T1-RTR-01 — SWARM-1 NoC Router Specification, Revision 0.3 (Final Architecture Freeze), 16 December 2026.**
+
+The frozen v0.3 specification serves as the primary architectural reference for the verification environment.
+
+---
+
+**Project:** SWARM-1 NoC Verification Environment  
+**Methodology:** UVM-style Verification using Python
