@@ -6,7 +6,7 @@
 
 This project focuses on the functional verification of the SWARM-1 NoC architecture.
 
-The verification environment follows a UVM-style architecture, providing a modular and reusable testbench for testing router functionality, communication protocols, and network behavior.
+The verification environment follows a UVM-style architecture, providing a modular and reusable testbench for testing router functionality, communication protocol and network behavior.
 
 ## NoC Architecture
 
